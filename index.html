@@ -259,7 +259,7 @@
         if (!r || !r.ok) {
           var m = r && r.error ? String(r.error) : '';
           actualizar();
-          aviso(m.indexOf('Ya se cuenta') === 0 ? m : 'No se pudo guardar' + (m ? ': ' + m : '.') + ' Intenta de nuevo.');
+          aviso(/^(Ya se cuenta|No se ha registrado)/.test(m) ? m : 'No se pudo guardar' + (m ? ': ' + m : '.') + ' Intenta de nuevo.');
           return;
         }
         $('preview').src = foto;
