@@ -30,6 +30,13 @@
   #btnIn { background: #881813; }
   #btnOut { background: #111; }
   #otro { background: #881813; width: 100%; margin-top: 12px; }
+  #aviso { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center;
+           justify-content: center; padding: 20px; z-index: 10; }
+  #aviso[hidden] { display: none; }
+  #aviso div { background: #fff; border-radius: 14px; border-top: 8px solid #881813; padding: 22px 18px;
+               max-width: 420px; width: 100%; text-align: center; }
+  #avisoTexto { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
+  #avisoOk { background: #111; width: 100%; }
   #resultado { text-align: center; }
   #resultado img { width: 100%; border-radius: 12px; }
   #msg { font-size: 17px; font-weight: 700; margin: 12px 0 0; padding: 14px; border-radius: 12px;
@@ -91,6 +98,13 @@
     <button id="otro">Nuevo registro</button>
   </section>
 </main>
+
+<section id="aviso" hidden>
+  <div>
+    <p id="avisoTexto"></p>
+    <button id="avisoOk">Entendido</button>
+  </div>
+</section>
 
 <canvas id="canvas" hidden></canvas>
 
@@ -162,6 +176,9 @@
 
   function error(t) { $('estado').textContent = t; $('estado').className = 'error'; }
   function info(t) { $('estado').textContent = t; $('estado').className = ''; }
+  /* Mensaje en ventana al centro de la pantalla: no se borra hasta presionar Entendido */
+  function aviso(t) { $('avisoTexto').textContent = t; $('aviso').hidden = false; }
+  $('avisoOk').addEventListener('click', function () { $('aviso').hidden = true; });
 
   function actualizar() {
     var listo = camOK && pos && $('nombre').value.trim() && $('servicio').value.trim() && $('turno').value && $('puesto').value && !enviando;
@@ -241,9 +258,8 @@
         enviando = false;
         if (!r || !r.ok) {
           var m = r && r.error ? String(r.error) : '';
-          error(m.indexOf('Ya se cuenta') === 0 ? m : 'No se pudo guardar' + (m ? ': ' + m : '.') + ' Intenta de nuevo.');
           actualizar();
-          $('estado').className = 'error';
+          aviso(m.indexOf('Ya se cuenta') === 0 ? m : 'No se pudo guardar' + (m ? ': ' + m : '.') + ' Intenta de nuevo.');
           return;
         }
         $('preview').src = foto;
@@ -253,9 +269,8 @@
       })
       .catch(function () {
         enviando = false;
-        error('No se pudo guardar. Revisa tu conexión a internet e intenta de nuevo.');
         actualizar();
-        $('estado').className = 'error';
+        aviso('No se pudo guardar. Revisa tu conexión a internet e intenta de nuevo.');
       });
   }
 
